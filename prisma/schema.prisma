@@ -1,0 +1,290 @@
+// ============================================================
+// Ketaby (كتابي) - Database Schema
+// مبني على الـ PRD - الإصدار الأول (MVP)
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ------------------------------------------------------------
+// المستخدمون والأدوار
+// ------------------------------------------------------------
+
+enum Role {
+  CUSTOMER // العميل
+  ADMIN // المدير
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  phone        String    @unique
+  email        String?   @unique
+  passwordHash String
+  role         Role      @default(CUSTOMER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  addresses    Address[]
+  orders       Order[]
+  cart         Cart?
+
+  @@map("users")
+}
+
+// عناوين التوصيل الخاصة بالعميل
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city      String
+  area      String
+  street    String
+  building  String?
+  notes     String? // علامة مميزة / تفاصيل إضافية
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  orders    Order[]
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ------------------------------------------------------------
+// الفروع
+// ------------------------------------------------------------
+
+model Branch {
+  id        String   @id @default(cuid())
+  name      String // مثال: فرع الطرفاية
+  street    String // شارع الوحدة الصحية
+  landmark  String? // منزل الأستاذ خيري عبد الرحمن
+  phone     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  orders    Order[]
+
+  @@map("branches")
+}
+
+// ------------------------------------------------------------
+// هيكلة الكتب الدراسية: مرحلة -> صف -> مادة -> دار نشر -> كتاب
+// ------------------------------------------------------------
+
+enum EduStage {
+  PRIMARY // المرحلة الابتدائية
+  PREPARATORY // المرحلة الإعدادية
+  SECONDARY // المرحلة الثانوية
+}
+
+model Grade {
+  id        String   @id @default(cuid())
+  name      String // مثال: الصف الأول الابتدائي
+  stage     EduStage
+  sortOrder Int      @default(0) // ترتيب العرض داخل المرحلة
+
+  subjects  Subject[]
+
+  @@unique([name, stage])
+  @@map("grades")
+}
+
+model Subject {
+  id      String @id @default(cuid())
+  name    String // مثال: اللغة الإنجليزية
+  gradeId String
+  grade   Grade  @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+
+  books   Book[]
+
+  @@unique([name, gradeId])
+  @@map("subjects")
+}
+
+model Publisher {
+  id   String @id @default(cuid())
+  name String @unique // دار النشر
+
+  books Book[]
+
+  @@map("publishers")
+}
+
+// ------------------------------------------------------------
+// الأدوات المدرسية: تصنيف عام (كراسات / أقلام / ألوان ...)
+// ------------------------------------------------------------
+
+model SupplyCategory {
+  id   String @id @default(cuid())
+  name String @unique // مثال: الكراسات، الأقلام، الألوان
+
+  supplies SchoolSupply[]
+
+  @@map("supply_categories")
+}
+
+// ------------------------------------------------------------
+// المنتجات: كتب + أدوات مدرسية
+// كل منتج له سجل أساسي مشترك (Product) وتفاصيل خاصة بنوعه
+// ------------------------------------------------------------
+
+enum ProductType {
+  BOOK
+  SUPPLY
+}
+
+model Product {
+  id            String      @id @default(cuid())
+  type          ProductType
+  name          String
+  description   String?
+  price         Decimal     @db.Decimal(10, 2)
+  discountPrice Decimal?    @db.Decimal(10, 2)
+  stock         Int         @default(0)
+  imageUrl      String?
+  isActive      Boolean     @default(true) // لإيقاف أي منتج من العرض
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  book          Book?
+  supply        SchoolSupply?
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+
+  @@index([type, isActive])
+  @@map("products")
+}
+
+// تفاصيل خاصة بمنتج من نوع "كتاب"
+model Book {
+  id          String    @id @default(cuid())
+  productId   String    @unique
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  subjectId   String
+  subject     Subject   @relation(fields: [subjectId], references: [id])
+  publisherId String
+  publisher   Publisher @relation(fields: [publisherId], references: [id])
+
+  @@map("books")
+}
+
+// تفاصيل خاصة بمنتج من نوع "أداة مدرسية"
+model SchoolSupply {
+  id         String         @id @default(cuid())
+  productId  String         @unique
+  product    Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   SupplyCategory @relation(fields: [categoryId], references: [id])
+
+  @@map("school_supplies")
+}
+
+// ------------------------------------------------------------
+// السلة
+// ------------------------------------------------------------
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  updatedAt DateTime   @updatedAt
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String  @id @default(cuid())
+  cartId    String
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+
+  @@unique([cartId, productId])
+  @@index([productId])
+  @@map("cart_items")
+}
+
+// ------------------------------------------------------------
+// الطلبات
+// ------------------------------------------------------------
+
+enum DeliveryMethod {
+  PICKUP // الاستلام من الفرع
+  DELIVERY // التوصيل إلى المنزل
+}
+
+enum PaymentMethod {
+  INSTAPAY // تحويل إنستا باي (تأكيد يدوي عبر واتساب)
+  VODAFONE_CASH // تحويل فودافون كاش (تأكيد يدوي عبر واتساب)
+  CASH_ON_PICKUP // حجز، والدفع نقدًا وقت الاستلام من الفرع
+}
+
+// حالة تأكيد الطلب
+enum OrderConfirmationStatus {
+  PENDING // قيد الانتظار
+  CONFIRMED // تم التأكيد
+  REJECTED // مرفوض
+}
+
+// حالة تنفيذ الطلب (بعد التأكيد)
+enum OrderFulfillmentStatus {
+  PREPARING // يتم تجهيز الطلب
+  PACKING // يتم التغليف
+  OUT_FOR_DELIVERY // خرج مع المندوب
+  DELIVERED // تم التسليم
+}
+
+model Order {
+  id                 String                   @id @default(cuid())
+  orderNumber        Int                      @unique @default(autoincrement())
+  userId             String
+  user               User                     @relation(fields: [userId], references: [id])
+
+  deliveryMethod     DeliveryMethod
+  branchId           String?
+  branch             Branch?                  @relation(fields: [branchId], references: [id])
+  deliveryAddressId  String?
+  deliveryAddress    Address?                 @relation(fields: [deliveryAddressId], references: [id])
+
+  paymentMethod      PaymentMethod
+  confirmationStatus OrderConfirmationStatus  @default(PENDING)
+  fulfillmentStatus  OrderFulfillmentStatus?  // تبدأ فارغة لحد ما يتم التأكيد
+
+  totalPrice         Decimal                  @db.Decimal(10, 2)
+  deliveryFee        Decimal                  @default(0) @db.Decimal(10, 2)
+  notes              String?
+
+  items              OrderItem[]
+
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  @@index([userId])
+  @@index([confirmationStatus])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2) // سعر المنتج وقت الشراء (Snapshot)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}

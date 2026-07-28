@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fbf8f1;
+  color: #1f2a24;
+}
+
+/* خط تمييز واضح لعناصر التركيز عند التنقل بالكيبورد */
+:focus-visible {
+  outline: 3px solid #4c7a3e;
+  outline-offset: 2px;
+}
