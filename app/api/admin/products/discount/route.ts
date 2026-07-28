@@ -54,16 +54,18 @@ export async function POST(request: NextRequest) {
       await safeDb(
         () =>
           prisma.$transaction(
-            batch.map((b) => {
-              const rawPrice = Number(b.price) * (1 - percentage / 100);
-              // تقريب لأعلى لأقرب رقم يقبل القسمة على 5 (مثال: 167.12 → 170)
-              const roundedPrice = Math.ceil(rawPrice / 5) * 5;
+            async (tx) => {
+              for (const b of batch) {
+                const rawPrice = Number(b.price) * (1 - percentage / 100);
+                // تقريب لأعلى لأقرب رقم يقبل القسمة على 5 (مثال: 167.12 → 170)
+                const roundedPrice = Math.ceil(rawPrice / 5) * 5;
 
-              return prisma.product.update({
-                where: { id: b.id },
-                data: { discountPrice: roundedPrice },
-              });
-            }),
+                await tx.product.update({
+                  where: { id: b.id },
+                  data: { discountPrice: roundedPrice },
+                });
+              }
+            },
             { timeout: 15000, maxWait: 10000 }
           ),
         20000
