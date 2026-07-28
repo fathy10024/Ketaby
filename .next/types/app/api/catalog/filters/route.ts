@@ -1,4 +1,4 @@
-// File: F:\Ketaby Last Version\app\api\catalog\filters\route.ts
+// File: F:\Public Ketaby\app\api\catalog\filters\route.ts
 import * as entry from '../../../../../../app/api/catalog/filters/route.js'
 import type { NextRequest } from 'next/server.js'
 

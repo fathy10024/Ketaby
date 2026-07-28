@@ -11,7 +11,7 @@ type Order = {
   confirmationStatus: "PENDING" | "CONFIRMED" | "REJECTED";
   fulfillmentStatus: "PREPARING" | "PACKING" | "OUT_FOR_DELIVERY" | "DELIVERED" | null;
   deliveryMethod: "PICKUP" | "DELIVERY";
-  paymentMethod: "INSTAPAY" | "VODAFONE_CASH";
+  paymentMethod: "INSTAPAY" | "VODAFONE_CASH" | "CASH_ON_PICKUP";
   branch: { name: string } | null;
   user: { name: string; phone: string };
   items: { id: string; quantity: number; product: { name: string } }[];
@@ -20,6 +20,7 @@ type Order = {
 const PAYMENT_LABELS: Record<Order["paymentMethod"], string> = {
   INSTAPAY: "دفع أونلاين (إنستا باي)",
   VODAFONE_CASH: "دفع أونلاين (فودافون كاش)",
+  CASH_ON_PICKUP: "دفع عند الاستلام (نظام قديم)",
 };
 
 const CONFIRMATION_OPTIONS = [

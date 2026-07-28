@@ -1,4 +1,4 @@
-// File: F:\Ketaby Last Version\app\catalog\page.tsx
+// File: F:\Public Ketaby\app\catalog\page.tsx
 import * as entry from '../../../../app/catalog/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

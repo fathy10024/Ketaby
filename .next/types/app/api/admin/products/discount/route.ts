@@ -1,8 +1,8 @@
-// File: F:\Ketaby Last Version\app\api\admin\orders\route.ts
-import * as entry from '../../../../../../app/api/admin/orders/route.js'
+// File: F:\Public Ketaby\app\api\admin\products\discount\route.ts
+import * as entry from '../../../../../../../app/api/admin/products/discount/route.js'
 import type { NextRequest } from 'next/server.js'
 
-type TEntry = typeof import('../../../../../../app/api/admin/orders/route.js')
+type TEntry = typeof import('../../../../../../../app/api/admin/products/discount/route.js')
 
 // Check that the entry is a valid entry
 checkFields<Diff<{

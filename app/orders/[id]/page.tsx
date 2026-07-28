@@ -30,6 +30,7 @@ export default async function OrderConfirmationPage({ params }: { params: { id: 
   const paymentDetails = {
     INSTAPAY: { label: "إنستا باي", number: process.env.NEXT_PUBLIC_INSTAPAY_NUMBER },
     VODAFONE_CASH: { label: "فودافون كاش", number: process.env.NEXT_PUBLIC_VODAFONE_CASH_NUMBER },
+    CASH_ON_PICKUP: { label: "الدفع عند الاستلام", number: undefined },
   } as const;
 
   const whatsappLink = buildWhatsappOrderLink({
@@ -57,7 +58,7 @@ export default async function OrderConfirmationPage({ params }: { params: { id: 
         </div>
 
         {/* تعليمات الدفع أونلاين (إنستا باي أو فودافون كاش) */}
-        {order.confirmationStatus === "PENDING" && (
+        {order.confirmationStatus === "PENDING" && order.paymentMethod !== "CASH_ON_PICKUP" && (
             <div className="mt-6 rounded-xl2 border border-clay/30 bg-white p-6">
               <h2 className="font-display text-lg text-ink">خطوة أخيرة: تأكيد الدفع</h2>
               <p className="mt-2 text-sm text-ink/70">
