@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
 	"folders": [
 		{
@@ -25,4 +26,33 @@
 			"path": "public"
 		}
 	]
+=======
+{
+	"folders": [
+		{
+			"path": ".git"
+		},
+		{
+			"path": ".next"
+		},
+		{
+			"path": "app"
+		},
+		{
+			"path": "components"
+		},
+		{
+			"path": "lib"
+		},
+		{
+			"path": "node_modules"
+		},
+		{
+			"path": "prisma"
+		},
+		{
+			"path": "public"
+		}
+	]
+>>>>>>> 6179881ba46a17870fd4351f7dacd39c7c193b8f
 }
