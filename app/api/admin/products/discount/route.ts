@@ -51,21 +51,22 @@ export async function POST(request: NextRequest) {
     const BATCH_SIZE = 50;
     for (let i = 0; i < books.length; i += BATCH_SIZE) {
       const batch = books.slice(i, i + BATCH_SIZE);
-      await safeDb(
-        () =>
-          prisma.$transaction(
-            batch.map((b) =>
-              prisma.product.update({
-                where: { id: b.id },
-                data: {
-                  discountPrice: Number((Number(b.price) * (1 - percentage / 100)).toFixed(2)),
-                },
-              })
+await safeDb(
+  () =>
+    prisma.$transaction(
+      batch.map((b) =>
+        prisma.product.update({
+          where: { id: b.id },
+          data: {
+            discountPrice: Number(
+              (Number(b.price) * (1 - percentage / 100)).toFixed(2)
             ),
-            { timeout: 15000, maxWait: 10000 }
-          ),
-        20000
-      );
+          },
+        })
+      )
+    ),
+  20000
+);
     }
 
     return NextResponse.json({ active: true, percentage });
