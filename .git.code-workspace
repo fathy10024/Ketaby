@@ -1,0 +1,28 @@
+{
+	"folders": [
+		{
+			"path": ".git"
+		},
+		{
+			"path": ".next"
+		},
+		{
+			"path": "app"
+		},
+		{
+			"path": "components"
+		},
+		{
+			"path": "lib"
+		},
+		{
+			"path": "node_modules"
+		},
+		{
+			"path": "prisma"
+		},
+		{
+			"path": "public"
+		}
+	]
+}
