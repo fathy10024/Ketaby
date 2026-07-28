@@ -28,8 +28,8 @@ export default async function OrderConfirmationPage({ params }: { params: { id: 
   if (!order || order.userId !== user.id) notFound();
 
   const paymentDetails = {
-    INSTAPAY: { label: "إنستا باي", number: process.env.NEXT_PUBLIC_INSTAPAY_NUMBER },
-    VODAFONE_CASH: { label: "فودافون كاش", number: process.env.NEXT_PUBLIC_VODAFONE_CASH_NUMBER },
+    INSTAPAY: { label: "إنستا باي باسم فتحي مصطفي", number: process.env.NEXT_PUBLIC_INSTAPAY_NUMBER },
+    VODAFONE_CASH: { label: "فودافون كاش باسم حبيب سعيد", number: process.env.NEXT_PUBLIC_VODAFONE_CASH_NUMBER },
     CASH_ON_PICKUP: { label: "الدفع عند الاستلام", number: undefined },
   } as const;
 
