@@ -51,25 +51,25 @@ export async function POST(request: NextRequest) {
     const BATCH_SIZE = 50;
     for (let i = 0; i < books.length; i += BATCH_SIZE) {
       const batch = books.slice(i, i + BATCH_SIZE);
-      await safeDb(
-        () =>
-          prisma.$transaction(
-            async (tx) => {
-              for (const b of batch) {
-                const rawPrice = Number(b.price) * (1 - percentage / 100);
-                // تقريب لأعلى لأقرب رقم يقبل القسمة على 5 (مثال: 167.12 → 170)
-                const roundedPrice = Math.ceil(rawPrice / 5) * 5;
+ await safeDb(
+    () =>
+      prisma.$transaction(async (tx) => {
+        for (const b of batch) {
+          const rawPrice = Number(b.price) * (1 - percentage / 100);
 
-                await tx.product.update({
-                  where: { id: b.id },
-                  data: { discountPrice: roundedPrice },
-                });
-              }
+          // تقريب لأعلى لأقرب رقم يقبل القسمة على 5
+          const roundedPrice = Math.ceil(rawPrice / 5) * 5;
+
+          await tx.product.update({
+            where: { id: b.id },
+            data: {
+              discountPrice: roundedPrice,
             },
-            { timeout: 15000, maxWait: 10000 }
-          ),
-        20000
-      );
+          });
+        }
+      }),
+    20000
+  );
     }
 
     return NextResponse.json({ active: true, percentage });
