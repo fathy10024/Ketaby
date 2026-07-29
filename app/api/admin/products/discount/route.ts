@@ -51,29 +51,30 @@ export async function POST(request: NextRequest) {
     const BATCH_SIZE = 50;
     for (let i = 0; i < books.length; i += BATCH_SIZE) {
       const batch = books.slice(i, i + BATCH_SIZE);
- await safeDb(
-    () =>
-      prisma.$transaction(async (tx) => {
-        for (const b of batch) {
-          const rawPrice = Number(b.price) * (1 - percentage / 100);
+await safeDb(
+  () =>
+    prisma.$transaction(
+      batch.map((b) => {
+        const rawPrice = Number(b.price) * (1 - percentage / 100);
+        const roundedPrice = Math.ceil(rawPrice / 5) * 5;
 
-          // تقريب لأعلى لأقرب رقم يقبل القسمة على 5
-          const roundedPrice = Math.ceil(rawPrice / 5) * 5;
-
-          await tx.product.update({
-            where: { id: b.id },
-            data: {
-              discountPrice: roundedPrice,
-            },
-          });
-        }
-      }),
-    20000
-  );
+        return prisma.product.update({
+          where: { id: b.id },
+          data: {
+            discountPrice: roundedPrice,
+          },
+        });
+      })
+    ),
+  20000
+);
     }
 
     return NextResponse.json({ active: true, percentage });
   } catch (error) {
-    return handleApiError(error, "تطبيق الخصم العام");
-  }
+  console.error("========== DISCOUNT ERROR ==========");
+  console.error(error);
+
+  return handleApiError(error, "تطبيق الخصم العام");
+}
 }
