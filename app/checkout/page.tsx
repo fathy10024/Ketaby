@@ -4,11 +4,11 @@ import { useEffect, useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { fetchWithTimeout } from "@/lib/fetchWithTimeout";
-
+import { getEffectivePrice } from "@/lib/pricing";
 type CartItem = {
   id: string;
   quantity: number;
-  product: { id: string; name: string; price: string };
+  product: { id: string; name: string; price: string; discountPrice: string | null };
 };
 type Branch = { id: string; name: string; street: string; landmark: string | null };
 type Address = { id: string; city: string; area: string; street: string; building: string | null };
@@ -165,8 +165,8 @@ export default function CheckoutPage() {
           {items.map((item) => (
             <div key={item.id} className="flex justify-between py-1.5 text-sm text-ink/70">
               <span>{item.product.name} × {item.quantity}</span>
-              <span>{(Number(item.product.price) * item.quantity).toFixed(2)} ج</span>
-            </div>
+<span>{(getEffectivePrice(item.product) * item.quantity).toFixed(2)} ج</span>     
+       </div>
           ))}
           {deliveryMethod === "DELIVERY" && (
             <div className="flex justify-between py-1.5 text-sm text-ink/70">
