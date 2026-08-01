@@ -110,12 +110,7 @@ function CatalogContent() {
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:py-5">
           <Link href="/" className="font-display text-2xl text-brand-700">كتابي</Link>
           <div className="flex items-center gap-4">
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="ابحث عن كتاب..."
-              className="w-full rounded-full border border-ink/15 px-4 py-2 text-sm outline-none focus:border-brand-500 sm:w-72"
-            />
+           
             <CartLink />
           </div>
         </div>
