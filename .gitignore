@@ -1,5 +1,7 @@
-<<<<<<< HEAD
 node_modules
-=======
-node_modules
->>>>>>> 6179881ba46a17870fd4351f7dacd39c7c193b8f
+.next
+.env
+.env.local
+*.log
+.DS_Store
+dist

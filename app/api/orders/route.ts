@@ -11,7 +11,7 @@ const createOrderSchema = z
     deliveryMethod: z.enum(["PICKUP", "DELIVERY"]),
     branchId: z.string().optional(),
     deliveryAddressId: z.string().optional(),
-    paymentMethod: z.enum(["INSTAPAY", "VODAFONE_CASH"]),
+   paymentMethod: z.enum(["INSTAPAY", "VODAFONE_CASH", "CASH_ON_PICKUP"]),
     notes: z.string().trim().max(500).optional(),
   })
   .refine((data) => data.deliveryMethod !== "PICKUP" || !!data.branchId, {

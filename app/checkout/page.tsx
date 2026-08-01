@@ -29,7 +29,7 @@ export default function CheckoutPage() {
   const [deliveryMethod, setDeliveryMethod] = useState<"PICKUP" | "DELIVERY">("PICKUP");
   const [branchId, setBranchId] = useState("");
   const [deliveryAddressId, setDeliveryAddressId] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"INSTAPAY" | "VODAFONE_CASH">("INSTAPAY");
+  const [paymentMethod, setPaymentMethod] = useState<"INSTAPAY" | "VODAFONE_CASH" | "CASH_ON_PICKUP">("INSTAPAY") ;
   const [notes, setNotes] = useState("");
 
   // فورم إضافة عنوان جديد
@@ -298,19 +298,24 @@ export default function CheckoutPage() {
               />
               الدفع أونلاين (فودافون كاش)
             </label>
+            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-ink/10 p-3 text-sm">
+  <input
+    type="radio"
+    checked={paymentMethod === "CASH_ON_PICKUP"}
+    onChange={() => setPaymentMethod("CASH_ON_PICKUP")}
+  />
+  الدفع كاش في المقر
+</label>
+{paymentMethod === "CASH_ON_PICKUP" && (
+  <p className="mt-2 rounded-lg bg-brand-50 px-4 py-3 text-sm text-ink/70">
+    العنوان: {process.env.NEXT_PUBLIC_OFFICE_ADDRESS}
+  </p>
+)}
+            
           </div>
         </div>
 
         {/* ملاحظات */}
-        <div className="mt-6">
-          <label className="mb-1 block text-sm font-medium text-ink/80">ملاحظات (اختياري)</label>
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            rows={2}
-            className="w-full rounded-lg border border-ink/15 px-4 py-2.5 text-sm outline-none focus:border-brand-500"
-          />
-        </div>
 
         {error && (
           <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>

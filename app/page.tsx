@@ -3,6 +3,7 @@ import { prisma, safeDb, DatabaseUnavailableError } from "@/lib/prisma";
 import LogoutButton from "@/components/LogoutButton";
 import CartLink from "@/components/CartLink";
 import MobileNav from "@/components/MobileNav";
+import { redirect } from "next/navigation"; // ضيفها فوق مع باقي الـ imports
 
 const stages = [
   { name: "المرحلة الابتدائية", note: "من الصف الأول حتى السادس", key: "PRIMARY" },
@@ -35,6 +36,7 @@ const howItWorks = [
 export default async function HomePage() {
   const user = await getCurrentUser();
 
+if (!user) redirect("/register");
   const recentOrder = user
     ? await safeDb(
         () =>

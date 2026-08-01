@@ -99,18 +99,7 @@ export default function AccountPage() {
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink/80">
-              البريد الإلكتروني <span className="text-ink/40">(اختياري)</span>
-            </label>
-            <input
-              type="email"
-              dir="ltr"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="w-full rounded-lg border border-ink/15 px-4 py-2.5 text-sm outline-none focus:border-brand-500"
-            />
-          </div>
+
 
           <div className="mt-2 rounded-xl2 border border-ink/10 p-4">
             <p className="mb-3 text-sm font-semibold text-ink/70">تغيير الباسورد (اختياري)</p>
