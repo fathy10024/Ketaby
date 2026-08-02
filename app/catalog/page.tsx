@@ -119,17 +119,7 @@ function CatalogContent() {
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-8 md:flex-row">
         {/* الفلاتر */}
         <aside className="w-full shrink-0 md:w-64">
-          <button
-            onClick={() => setFiltersOpen((v) => !v)}
-            className="mb-4 flex w-full items-center justify-between rounded-xl2 border border-ink/10 bg-white px-4 py-3 text-sm font-semibold text-ink md:hidden"
-          >
-            <span>الفلاتر</span>
-            <span className="text-ink/40">{filtersOpen ? "▲" : "▼"}</span>
-          </button>
-
-          <h2 className="mb-4 hidden font-display text-lg text-ink md:block">الفلاتر</h2>
-
-          <div className={`${filtersOpen ? "block" : "hidden"} md:block`}>
+          <div>
             {filtersData && (
               <>
                 <div className="mb-5">

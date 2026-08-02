@@ -28,18 +28,18 @@ export default function FloatingCartButton() {
     return () => window.removeEventListener(CART_UPDATED_EVENT, loadCount);
   }, [loadCount]);
 
-  return (
-    <Link
-      href="/cart"
-      aria-label="السلة"
-      className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-clay text-2xl text-white shadow-lg sm:hidden"
-    >
-      🛒
-      {count > 0 && (
-        <span className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold text-white">
-          {count}
-        </span>
-      )}
-    </Link>
-  );
+return (
+  <Link
+    href="/cart"
+    aria-label="السلة"
+    className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-clay to-clay/80 text-2xl text-white shadow-lg shadow-clay/30 transition-transform duration-200 hover:scale-110 active:scale-95 sm:hidden"
+  >
+    <span className={count > 0 ? "animate-bounce" : ""}>🛒</span>
+    {count > 0 && (
+      <span className="absolute -left-1.5 -top-1.5 flex h-6 w-6 animate-pulse items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white ring-2 ring-white">
+        {count}
+      </span>
+    )}
+  </Link>
+);
 }
