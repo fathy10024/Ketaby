@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cairo, Aref_Ruqaa } from "next/font/google";
 import "./globals.css";
 import WhatsappButton from "@/components/WhatsappButton";
+import FloatingCartButton from "@/components/FloatingCartButton";
 
 const bodyFont = Cairo({
   subsets: ["arabic", "latin"],
@@ -38,6 +39,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         {children}
         <WhatsappButton />
+        <FloatingCartButton/>
       </body>
     </html>
   );
