@@ -28,6 +28,19 @@ export default async function AdminHomePage() {
             <h2 className="font-display text-lg text-ink">إدارة المستخدمين</h2>
             <p className="mt-2 text-sm text-ink/60">عرض كل العملاء وعدد طلباتهم، وتعيين مديرين.</p>
           </Link>
+
+
+          <Link href="/admin/bookings" className="rounded-xl2 border border-ink/10 bg-white p-6 hover:border-brand-500">
+            <h2 className="font-display text-lg text-ink">إدارة الطبات المحجوزة</h2>
+            <p className="mt-2 text-sm text-ink/60">عرض كل العملاء وعدد طلباتهم، وتعيين مديرين.</p>
+          </Link>
+          <Link href="/admin/inventory" className="rounded-xl2 border border-ink/10 bg-white p-6 hover:border-brand-500">
+            <h2 className="font-display text-lg text-ink">قائمة الجرد</h2>
+          </Link>
+
+          <Link href="/admin/invoices" className="rounded-xl2 border border-ink/10 bg-white p-6 hover:border-brand-500">
+            <h2 className="font-display text-lg text-ink">الفواتير</h2>
+          </Link>
         </div>
       </div>
     </main>

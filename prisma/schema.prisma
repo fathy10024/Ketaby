@@ -159,7 +159,7 @@ model Product {
   supply        SchoolSupply?
   cartItems     CartItem[]
   orderItems    OrderItem[]
-
+  invoiceItems InvoiceItem[]
   @@index([type, isActive])
   @@map("products")
 }
@@ -287,4 +287,44 @@ model OrderItem {
   @@index([orderId])
   @@index([productId])
   @@map("order_items")
+}
+enum ManualBookingStatus {
+  PAID
+  RESERVED_UNPAID
+}
+
+model ManualBooking {
+  id              String              @id @default(cuid())
+  customerName    String
+  customerPhone   String?
+  bookDescription String
+  status          ManualBookingStatus @default(RESERVED_UNPAID)
+  notes           String?
+  createdAt       DateTime            @default(now())
+
+  @@map("manual_bookings")
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  notes     String?
+  createdAt DateTime      @default(now())
+  items     InvoiceItem[]
+
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id           String   @id @default(cuid())
+  invoiceId    String
+  invoice      Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id])
+  bookName     String
+  quantity     Int
+  costPrice    Decimal  @db.Decimal(10, 2)
+  sellingPrice Decimal  @db.Decimal(10, 2)
+  createdAt    DateTime @default(now())
+
+  @@map("invoice_items")
 }
