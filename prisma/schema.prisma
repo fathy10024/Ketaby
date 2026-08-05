@@ -250,7 +250,7 @@ model Order {
   orderNumber        Int                      @unique @default(autoincrement())
   userId             String
   user               User                     @relation(fields: [userId], references: [id])
-
+  isPaid Boolean @default(false)
   deliveryMethod     DeliveryMethod
   branchId           String?
   branch             Branch?                  @relation(fields: [branchId], references: [id])

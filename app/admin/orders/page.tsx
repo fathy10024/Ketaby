@@ -15,6 +15,7 @@ type Order = {
   branch: { name: string } | null;
   user: { name: string; phone: string };
   items: { id: string; quantity: number; product: { name: string } }[];
+  isPaid: boolean;
 };
 
 const PAYMENT_LABELS: Record<Order["paymentMethod"], string> = {
@@ -54,8 +55,8 @@ export default function AdminOrdersPage() {
     loadOrders();
   }, []);
 
-  async function updateStatus(orderId: string, field: "confirmationStatus" | "fulfillmentStatus", value: string) {
-    const previousOrders = orders;
+async function updateStatus(orderId: string, field: "confirmationStatus" | "fulfillmentStatus" | "isPaid", value: string | boolean) {
+      const previousOrders = orders;
     setOrders((prev) =>
       prev.map((o) => (o.id === orderId ? { ...o, [field]: value } : o))
     );
@@ -177,7 +178,18 @@ export default function AdminOrdersPage() {
                         </select>
                       </div>
                     )}
-
+                    
+                    <div>
+  <label className="mb-1 block text-xs font-semibold text-ink/60">حالة الدفع</label>
+  <select
+    value={order.isPaid ? "PAID" : "UNPAID"}
+    onChange={(e) => updateStatus(order.id, "isPaid", e.target.value === "PAID")}
+    className="rounded-lg border border-ink/15 px-3 py-1.5 text-sm"
+  >
+    <option value="UNPAID">لسه هيدفع</option>
+    <option value="PAID">دفع</option>
+  </select>
+</div>
                     {order.confirmationStatus === "CONFIRMED" && (
                       <a
                         href={whatsappReadyLink}
