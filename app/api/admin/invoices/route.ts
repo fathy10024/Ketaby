@@ -3,6 +3,9 @@ import { z } from "zod";
 import { prisma, safeDb } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { handleApiError } from "@/lib/apiHelpers";
+import { getEffectivePrice } from "@/lib/pricing";
+
+const SUPPLIER_DISCOUNT = 0.2; // خصم المورد 20% على السعر الأصلي
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -20,7 +23,6 @@ export async function GET() {
 const itemSchema = z.object({
   productId: z.string().min(1, "اختار الكتاب"),
   quantity: z.number().int().positive("الكمية لازم تكون أكبر من صفر"),
-  costPrice: z.number().positive("سعر الشراء لازم يكون أكبر من صفر"),
 });
 const schema = z.object({
   notes: z.string().trim().max(500).optional(),
@@ -55,12 +57,16 @@ export async function POST(request: NextRequest) {
             items: {
               create: parsed.data.items.map((item) => {
                 const product = productMap.get(item.productId)!;
+                // تكلفة الشراء = السعر الأصلي بعد خصم المورد 20%
+                const costPrice = Number((Number(product.price) * (1 - SUPPLIER_DISCOUNT)).toFixed(2));
+                // سعر البيع = السعر الفعلي المعروض على المنصة (بعد خصمنا احنا لو مفعّل)
+                const sellingPrice = getEffectivePrice(product);
                 return {
                   productId: item.productId,
                   bookName: product.name,
                   quantity: item.quantity,
-                  costPrice: item.costPrice,
-                  sellingPrice: product.price,
+                  costPrice,
+                  sellingPrice,
                 };
               }),
             },
@@ -68,7 +74,6 @@ export async function POST(request: NextRequest) {
           include: { items: true },
         });
 
-        // زيادة المخزون تلقائيًا بالكميات اللي اتشرت في الفاتورة
         for (const item of parsed.data.items) {
           await tx.product.update({
             where: { id: item.productId },

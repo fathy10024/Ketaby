@@ -7,12 +7,11 @@ import { isRateLimited, getRequestIp } from "@/lib/rateLimit";
 // قواعد التحقق من بيانات التسجيل
 const registerSchema = z.object({
   name: z.string().trim().min(2, "الاسم لازم يكون حرفين على الأقل").max(100),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^01[0-2,5]{1}[0-9]{8}$/, "رقم الموبايل غير صحيح"),
-  email: z.string().trim().email("البريد الإلكتروني غير صحيح").max(200).optional().or(z.literal("")),
-  password: z.string().min(8, "الباسورد لازم يكون 8 حروف/أرقام على الأقل").max(72),
+phone: z
+  .string()
+  .trim()
+  .transform((val) => val.replace(/\s+/g, ""))
+  .pipe(z.string().regex(/^01[0-2,5]{1}[0-9]{8}$/, "رقم الموبايل غير صحيح")),
 });
 
 export async function POST(request: NextRequest) {

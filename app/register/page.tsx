@@ -82,7 +82,7 @@ export default function RegisterPage() {
               <input
                 required
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\s+/g, "") })}
                 className="w-full rounded-lg border border-ink/15 px-4 py-2.5 text-sm outline-none focus:border-brand-500"
                 placeholder="مثال: أحمد محمد"
               />

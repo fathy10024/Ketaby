@@ -5,7 +5,7 @@ import { createSessionToken, verifyPassword, SESSION_COOKIE } from "@/lib/auth";
 import { isRateLimited, getRequestIp } from "@/lib/rateLimit";
 
 const loginSchema = z.object({
-  phone: z.string().trim().min(1, "أدخل رقم الموبايل"),
+phone: z.string().trim().transform((val) => val.replace(/\s+/g, "")).pipe(z.string().min(1, "أدخل رقم الموبايل")),
   password: z.string().min(1, "أدخل الباسورد"),
 });
 

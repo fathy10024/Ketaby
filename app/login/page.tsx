@@ -51,7 +51,7 @@ export default function LoginPage() {
               required
               dir="ltr"
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\s+/g, "") })}
               className="w-full rounded-lg border border-ink/15 px-4 py-2.5 text-sm outline-none focus:border-brand-500"
               placeholder="01xxxxxxxxx"
             />
