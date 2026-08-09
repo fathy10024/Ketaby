@@ -7,6 +7,7 @@ import { handleApiError } from "@/lib/apiHelpers";
 const schema = z.object({
   status: z.enum(["PAID", "RESERVED_UNPAID"]).optional(),
   notes: z.string().trim().max(500).optional(),
+  availability: z.enum(["AVAILABLE", "NOT_AVAILABLE"]).optional()
 });
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {

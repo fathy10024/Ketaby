@@ -21,6 +21,10 @@ enum Role {
   CUSTOMER // العميل
   ADMIN // المدير
 }
+enum AvailabilityStatus {
+  AVAILABLE
+  NOT_AVAILABLE
+}
 
 model User {
   id           String    @id @default(cuid())
@@ -273,6 +277,7 @@ model Order {
   @@index([userId])
   @@index([confirmationStatus])
   @@map("orders")
+  availability AvailabilityStatus @default(AVAILABLE)
 }
 
 model OrderItem {
@@ -303,6 +308,7 @@ model ManualBooking {
   createdAt       DateTime            @default(now())
 
   @@map("manual_bookings")
+  availability AvailabilityStatus @default(AVAILABLE)
 }
 
 model Invoice {

@@ -8,6 +8,7 @@ const updateSchema = z.object({
   confirmationStatus: z.enum(["PENDING", "CONFIRMED", "REJECTED"]).optional(),
   fulfillmentStatus: z.enum(["PREPARING", "PACKING", "OUT_FOR_DELIVERY", "DELIVERED"]).optional(),
   isPaid: z.boolean().optional(),
+  availability: z.enum(["AVAILABLE", "NOT_AVAILABLE"]).optional()
 });
 
 export async function PATCH(

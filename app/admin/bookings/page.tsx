@@ -11,6 +11,7 @@ type Booking = {
   status: "PAID" | "RESERVED_UNPAID";
   notes: string | null;
   createdAt: string;
+  availability: "AVAILABLE" | "NOT_AVAILABLE";
 };
 
 export default function AdminBookingsPage() {
@@ -41,12 +42,16 @@ export default function AdminBookingsPage() {
     load();
   }
 
-  async function updateStatus(id: string, status: string) {
-    const previous = bookings;
-    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status: status as Booking["status"] } : b)));
-    const res = await fetch(`/api/admin/bookings/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
-    if (!res.ok) setBookings(previous);
-  }
+async function updateStatus(id: string, field: "status" | "availability", value: string) {
+  const previous = bookings;
+  setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, [field]: value } : b)));
+  const res = await fetch(`/api/admin/bookings/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ [field]: value }),
+  });
+  if (!res.ok) setBookings(previous);
+}
 
   async function remove(id: string) {
     if (!confirm("متأكد إنك عايز تمسح الحجز ده؟")) return;
@@ -78,6 +83,7 @@ export default function AdminBookingsPage() {
               <option value="RESERVED_UNPAID">حجز بدون دفع</option>
               <option value="PAID">مدفوع</option>
             </select>
+            
             <textarea placeholder="ملاحظات" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="rounded-lg border border-ink/15 px-3 py-2 text-sm" rows={2} />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button type="submit" className="self-start rounded-full bg-clay px-6 py-2 text-sm font-semibold text-white">حفظ</button>
@@ -96,10 +102,14 @@ export default function AdminBookingsPage() {
               </div>
               <p className="mt-1 text-sm text-ink/70">{b.bookDescription}</p>
               {b.notes && <p className="mt-1 text-xs text-ink/50">ملاحظات: {b.notes}</p>}
-              <select value={b.status} onChange={(e) => updateStatus(b.id, e.target.value)} className="mt-2 rounded-lg border border-ink/15 px-3 py-1.5 text-sm">
+              <select value={b.status} onChange={(e) => updateStatus(b.id, "status", e.target.value)} className="mt-2 rounded-lg border border-ink/15 px-3 py-1.5 text-sm">
                 <option value="RESERVED_UNPAID">حجز بدون دفع</option>
                 <option value="PAID">مدفوع</option>
               </select>
+              <select value={b.availability} onChange={(e) => updateStatus(b.id, "availability", e.target.value)} className="mt-2 rounded-lg border border-ink/15 px-3 py-1.5 text-sm">
+  <option value="AVAILABLE">الطلب موجود</option>
+  <option value="NOT_AVAILABLE">الطلب غير متوفر</option>
+</select>
             </div>
           ))}
         </div>

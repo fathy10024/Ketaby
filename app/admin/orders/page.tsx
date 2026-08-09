@@ -16,6 +16,7 @@ type Order = {
   user: { name: string; phone: string };
   items: { id: string; quantity: number; product: { name: string } }[];
   isPaid: boolean;
+  availability: "AVAILABLE" | "NOT_AVAILABLE";
 };
 
 const PAYMENT_LABELS: Record<Order["paymentMethod"], string> = {
@@ -163,6 +164,17 @@ async function updateStatus(orderId: string, field: "confirmationStatus" | "fulf
                         ))}
                       </select>
                     </div>
+                    <div>
+  <label className="mb-1 block text-xs font-semibold text-ink/60">توفر الكتاب</label>
+  <select
+    value={order.availability}
+    onChange={(e) => updateStatus(order.id, "availability", e.target.value)}
+    className="rounded-lg border border-ink/15 px-3 py-1.5 text-sm"
+  >
+    <option value="AVAILABLE">الطلب موجود</option>
+    <option value="NOT_AVAILABLE">الطلب غير متوفر</option>
+  </select>
+</div>
 
                     {order.confirmationStatus === "CONFIRMED" && (
                       <div>
